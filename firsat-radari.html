@@ -1,0 +1,438 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Fırsat Radarı</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;500;600;800&display=swap" rel="stylesheet">
+<style>
+/* VOICE: a sharp, practical shopping assistant; confident, no fluff.
+   IDEA: a sale flyer with tear-off coupons: red price band on top, coupons below.
+   PICTURE: the search band itself plus perforated "best deal" coupons.
+   COLOUR and TYPE: sale red #e5372a, tag yellow #ffcf33, black ink on white; night #15110e. Archivo 800 + Archivo.
+   LAYOUT: full-width red band (title, search, filters), coupon row, AI panel, source grid, tracking list, settings. */
+:root{color-scheme:light dark;
+--bg:light-dark(#ffffff,#15110e);--ink:light-dark(#16120f,#f4efe9);--mut:light-dark(#5d5650,#b3aaa1);
+--card:light-dark(#ffffff,#211b17);--soft:light-dark(#f6f3ef,#1c1713);--line:light-dark(#e6e0d9,#3a312a);
+--red:#e5372a;--redd:light-dark(#c42a1f,#ff6a5c);--sun:#ffcf33;--on:#ffffff;--ok:light-dark(#1d7a46,#5fd08f)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Archivo,system-ui,sans-serif;overflow-x:clip}
+a{color:inherit}
+.band{padding:clamp(24px,4vw,56px) max(5vw,16px)}
+.wrap{max-width:1240px;margin:0 auto}
+h1,h2,h3{font-weight:800;line-height:1.05;text-wrap:balance;margin:0}
+h1{font-size:clamp(34px,5vw,52px)}h2{font-size:clamp(24px,3vw,32px);margin-bottom:14px}h3{font-size:18px;line-height:1.2}
+.hero{background:var(--red);color:var(--on)}
+.hero p{margin:8px 0 22px;max-width:60ch;font-size:17px;opacity:.95}
+.search{display:flex;gap:10px;flex-wrap:wrap;background:#fff;border-radius:14px;padding:8px;box-shadow:0 10px 30px rgba(0,0,0,.18)}
+.search input{flex:1 1 260px;border:0;font:500 18px Archivo,sans-serif;padding:12px 12px;color:#16120f;background:transparent;outline:none}
+.btn{min-height:44px;border:0;border-radius:10px;padding:10px 18px;font:600 16px Archivo,sans-serif;cursor:pointer;background:var(--ink);color:var(--bg)}
+.search .btn{background:#16120f;color:#fff}
+.btn.y{background:var(--sun);color:#16120f}.btn.g{background:transparent;color:var(--ink);border:1.5px solid var(--line)}
+.btn:focus-visible,input:focus-visible,select:focus-visible,.chip:focus-visible,a:focus-visible{outline:3px solid var(--sun);outline-offset:2px}
+.btn[disabled]{opacity:.5;cursor:wait}
+.filters{display:flex;flex-wrap:wrap;gap:8px;margin-top:16px;align-items:center}
+.filters span{font-size:14px;opacity:.9;margin-right:4px}
+.chip{min-height:36px;border-radius:99px;border:1.5px solid rgba(255,255,255,.55);background:transparent;color:#fff;padding:6px 14px;font:500 14px Archivo,sans-serif;cursor:pointer}
+.chip[aria-pressed=true]{background:#fff;color:var(--red);border-color:#fff}
+.ex{display:flex;flex-wrap:wrap;gap:6px 14px;margin-top:14px;font-size:14px}
+.ex button{background:none;border:0;color:#fff;text-decoration:underline;font:inherit;cursor:pointer;padding:4px 0}
+.status{margin-top:14px;font-size:15px;min-height:1.5em}
+.coupons{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,280px),1fr));gap:16px}
+.cp{position:relative;background:var(--sun);color:#16120f;border-radius:14px;padding:18px 20px 18px 26px;
+ -webkit-mask:radial-gradient(circle 9px at 0 50%,#0000 98%,#000) left/51% 100% no-repeat,radial-gradient(circle 9px at 100% 50%,#0000 98%,#000) right/51% 100% no-repeat;
+ mask:radial-gradient(circle 9px at 0 50%,#0000 98%,#000) left/51% 100% no-repeat,radial-gradient(circle 9px at 100% 50%,#0000 98%,#000) right/51% 100% no-repeat}
+.cp::before{content:"";position:absolute;left:12px;top:14px;bottom:14px;border-left:2px dashed rgba(22,18,15,.35)}
+.cp .n{font-size:13px;font-weight:600;opacity:.75}.cp h3{margin:4px 0 6px}.cp p{margin:0;font-size:15px}
+.cp .sv{display:inline-block;margin-top:10px;background:#16120f;color:#fff;border-radius:6px;padding:3px 9px;font-size:14px;font-weight:600}
+.cp a{display:inline-block;margin-top:10px;margin-left:8px;font-weight:600}
+.note{font-size:14px;color:var(--mut);margin:10px 0 0}
+.panel{background:var(--soft);border:1px solid var(--line);border-radius:16px;padding:clamp(16px,3vw,28px)}
+.ai-head{display:flex;flex-wrap:wrap;gap:12px;justify-content:space-between;align-items:center;margin-bottom:12px}
+.ai-out{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:16px;margin-top:16px}
+.ai-out .box{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:16px}
+.ai-out ul{margin:8px 0 0;padding-left:18px}.ai-out li{margin:6px 0}
+.sum{font-size:17px;margin:0}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,330px),1fr));gap:16px}
+.blk{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:18px}
+.blk header{border-bottom:2px solid var(--red);padding-bottom:8px;margin-bottom:6px}
+.blk header small{display:block;margin-top:4px;color:var(--mut);font-size:13px}
+.lk{display:flex;gap:10px;align-items:center;justify-content:space-between;padding:9px 0;border-bottom:1px solid var(--line);text-decoration:none;min-height:44px}
+.lk:last-child{border-bottom:0}.lk:hover b{color:var(--redd)}
+.lk b{font-weight:600}.lk em{display:block;font-style:normal;font-size:13px;color:var(--mut)}
+.tag{flex:none;font-size:12px;font-weight:600;border-radius:5px;padding:2px 7px;background:var(--soft);border:1px solid var(--line);white-space:nowrap}
+.tag.gl{background:var(--sun);color:#16120f;border-color:transparent}
+.tips{margin:0;padding-left:20px}.tips li{margin:6px 0}
+table{width:100%;border-collapse:collapse;font-size:15px}
+th,td{text-align:left;padding:10px 8px;border-bottom:1px solid var(--line);vertical-align:middle}
+th{font-size:13px;color:var(--mut);font-weight:600}
+td.num{text-align:right;white-space:nowrap}
+.row{display:flex;flex-wrap:wrap;gap:10px;align-items:end}
+label{display:block;font-size:14px;font-weight:600;margin-bottom:4px}
+.f{display:flex;flex-direction:column;flex:1 1 200px}
+.f input,.f select{min-height:44px;font:16px Archivo,sans-serif;border:1.5px solid var(--line);border-radius:10px;padding:8px 12px;background:var(--card);color:var(--ink)}
+.chk{display:flex;gap:8px;align-items:center;font-size:14px;margin-top:10px;font-weight:500}
+.mini{background:none;border:0;color:var(--redd);font:600 14px Archivo,sans-serif;cursor:pointer;padding:8px 6px;min-height:36px}
+.empty{color:var(--mut);margin:0}
+.err{color:var(--redd);font-weight:600}
+.spin{display:inline-block;width:14px;height:14px;border:2px solid currentColor;border-right-color:transparent;border-radius:50%;animation:s 0.8s linear infinite;vertical-align:-2px;margin-right:6px}
+@keyframes s{to{transform:rotate(360deg)}}
+@media(prefers-reduced-motion:reduce){.spin{animation:none}}
+.alt{background:var(--soft)}
+footer{font-size:13px;color:var(--mut)}
+pre,.scroll{overflow-x:auto}code{overflow-wrap:anywhere}
+@media(max-width:600px){table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1px solid var(--line)}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:8em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;white-space:normal;color:var(--mut)}.stack td:empty{display:none}}
+@media print{.hero{background:none;color:#000}.search,.filters,.ex,.noprint,#settings{display:none!important}.cp{-webkit-mask:none;mask:none;border:1px solid #000}a{text-decoration:none}}
+</style><script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script></head>
+<body>
+<section class="band hero">
+ <div class="wrap">
+  <h1>Fırsat Radarı</h1>
+  <p>Almak istediğiniz ürünü, bileti veya hizmeti yazın. En ucuz site, kupon, banka kampanyası ve cashback fırsatları tek ekranda listelenir.</p>
+  <form class="search" id="sf">
+   <input id="q" type="search" autocomplete="off" placeholder="Örn. iPhone 16 Pro 256GB, İstanbul Antalya uçak, Tarkan konser" aria-label="Ürün veya hizmet adı">
+   <button class="btn" type="submit">Fırsatları bul</button>
+  </form>
+  <div class="filters" role="group" aria-label="Kategori"><span>Kategori:</span><div id="cats" style="display:contents"></div></div>
+  <div class="filters" role="group" aria-label="Pazar"><span>Pazar:</span><div id="mkts" style="display:contents"></div></div>
+  <div class="ex">Deneyin: <button data-q="iPhone 16 Pro 256GB">iPhone 16 Pro</button><button data-q="Dyson V15 süpürge">Dyson V15</button><button data-q="İstanbul Antalya uçak bileti">İstanbul–Antalya uçak</button><button data-q="Roma otel">Roma otel</button><button data-q="Tarkan konser bileti">Konser bileti</button><button data-q="Spotify Premium abonelik">Spotify</button></div>
+  <div class="status" id="st" aria-live="polite"></div>
+ </div>
+</section>
+
+<main id="res" hidden>
+ <section class="band">
+  <div class="wrap">
+   <h2 id="t3h">En iyi 3 fırsat</h2>
+   <div class="coupons" id="top3"></div>
+   <p class="note" id="t3n"></p>
+  </div>
+ </section>
+
+ <section class="band" style="padding-top:0">
+  <div class="wrap panel">
+   <div class="ai-head">
+    <div><h2 style="margin:0">Claude canlı analiz</h2><p class="note" id="aimode" style="margin-top:4px"></p></div>
+    <button class="btn y noprint" id="aibtn" type="button">Claude ile analiz et</button>
+   </div>
+   <p class="note" id="livelink" hidden style="margin:0 0 10px">Canlı web araması bu paylaşılan sayfada çalışmaz. Tam canlı analiz için <a href="https://hasadsepetim.com/firsat-radari.html" target="_blank" rel="noopener"><b>hasadsepetim.com/firsat-radari.html</b></a> adresini açıp API anahtarınızı girin.</p>
+   <div id="aist" aria-live="polite"></div>
+   <div id="aiout"></div>
+  </div>
+ </section>
+
+ <section class="band" style="padding-top:0">
+  <div class="wrap">
+   <div class="ai-head"><h2 style="margin:0" id="srch">Kaynaklar</h2>
+    <div class="row noprint">
+     <button class="btn g" id="trackbtn" type="button">Takip listesine ekle</button>
+     <button class="btn g" id="cpybtn" type="button">Sonuçları kopyala</button>
+     <button class="btn g" id="dlbtn" type="button">İndir (.md)</button>
+     <button class="btn g" id="prbtn" type="button">PDF / Yazdır</button>
+    </div>
+   </div>
+   <p class="note" id="expst" aria-live="polite" style="margin:0 0 12px"></p>
+   <div class="grid" id="blocks"></div>
+  </div>
+ </section>
+</main>
+
+<section class="band alt">
+ <div class="wrap">
+  <h2>Fiyat takip listesi</h2>
+  <p class="note" style="margin:0 0 12px">Hedef fiyat yazın, karşılaştırma linkleriyle düzenli kontrol edin. Liste yalnızca bu tarayıcıda saklanır.</p>
+  <div id="track"></div>
+ </div>
+</section>
+
+<section class="band" id="settings">
+ <div class="wrap">
+  <h2>Ayarlar: Claude API</h2>
+  <p class="note" style="margin:0 0 12px" id="setnote"></p>
+  <div class="row">
+   <div class="f" style="flex:2 1 300px"><label for="key">Anthropic API anahtarı</label><input id="key" type="password" autocomplete="off" placeholder="sk-ant-..."></div>
+   <div class="f"><label for="model">Model</label><select id="model">
+    <option value="claude-opus-5-5">Claude Opus 5.5 (en iyi)</option>
+    <option value="claude-sonnet-5-5">Claude Sonnet 5.5 (dengeli)</option>
+    <option value="claude-haiku-5-5">Claude Haiku 5.5 (en ucuz)</option></select></div>
+   <button class="btn" id="savekey" type="button">Kaydet</button>
+  </div>
+  <label class="chk"><input type="checkbox" id="remember"> Anahtarı bu tarayıcıda hatırla</label>
+  <p class="note">Anahtar yalnızca sizin tarayıcınızdan doğrudan api.anthropic.com adresine gönderilir. Anahtarı console.anthropic.com adresinden alabilirsiniz. Web araması kuruluş ayarlarınızda açık olmalıdır.</p>
+ </div>
+</section>
+
+<footer class="band" style="padding-top:0"><div class="wrap">Linkler arama sonuçlarına yönlendirir. Fiyat ve kampanyalar sürekli değişir, ödemeden önce sitede koşulları kontrol edin.</div></footer>
+
+<script>
+{
+const $=s=>document.querySelector(s);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const safeUrl=u=>/^https:\/\//i.test(String(u||''))?String(u):'';
+const store={get(k,d){try{const v=localStorage.getItem(k);return v==null?d:JSON.parse(v)}catch{return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch{}},del(k){try{localStorage.removeItem(k)}catch{}}};
+const today=()=>{const d=new Date();return d.toLocaleDateString('tr-TR')};
+const E=encodeURIComponent;
+const G=(q,extra='')=>'https://www.google.com/search?q='+E(q)+extra;
+const GM=q=>G(q,'&tbs=qdr:m');
+const site=(d,q)=>G('site:'+d+' '+q);
+
+// Kategoriler: [id, ad, anahtar kelimeler, banka arama terimi]
+const CATS=[
+ ['auto','Otomatik'],
+ ['flight','Uçak',['uçak','ucak','uçuş','flight','thy','pegasus','ajet','sunexpress','havalimanı','airline'],'uçak bileti'],
+ ['hotel','Otel / tatil',['otel','hotel','konaklama','tatil','pansiyon','resort','airbnb','apart','villa','her şey dahil'],'otel'],
+ ['bus','Otobüs / tren',['otobüs','otobus','tren','yht','metro turizm','kamil koç','pamukkale turizm','feribot'],'otobüs'],
+ ['car','Araç kiralama',['araç kiralama','arac kiralama','araba kiralama','rent a car','car rental','kiralık araç'],'araç kiralama'],
+ ['event','Etkinlik',['konser','tiyatro','maç','mac bileti','festival','stand up','stand-up','sinema','opera','bale','gösteri','etkinlik','müzikal','biletix','passo'],'etkinlik bilet'],
+ ['food','Yemek',['yemek','pizza','burger','döner','kebap','restoran','sushi','kahvaltı','yemeksepeti','getir yemek','tavuk'],'yemek'],
+ ['sub','Abonelik',['netflix','spotify','youtube premium','disney','abonelik','prime video','amazon prime','exxen','blutv','max','tod','apple music','icloud','chatgpt','gain'],'dijital abonelik'],
+ ['ins','Sigorta',['sigorta','kasko','trafik sigortası','dask','sağlık sigortası','seyahat sigortası'],'sigorta'],
+ ['course','Kurs / eğitim',['kurs','eğitim','egitim','udemy','coursera','sertifika','dil okulu','ders','bootcamp'],'eğitim'],
+ ['elec','Elektronik',['iphone','samsung','xiaomi','laptop','notebook','macbook','telefon','tablet','ipad','televizyon','tv','kulaklık','airpods','ps5','playstation','xbox','nintendo','monitör','ekran kartı','kamera','saat','apple watch','şarj','ssd','oyun','bilgisayar'],'elektronik'],
+ ['home','Ev / beyaz eşya',['buzdolabı','çamaşır makinesi','bulaşık makinesi','süpürge','dyson','klima','fırın','kahve makinesi','airfryer','ütü','koltuk','yatak','mobilya','ikea','masa','sandalye','halı'],'beyaz eşya'],
+ ['fash','Giyim',['ayakkabı','sneaker','mont','ceket','elbise','tişört','pantolon','jean','çanta','nike','adidas','zara','puma','new balance','gömlek','kazak','bot'],'giyim'],
+ ['beauty','Kozmetik',['parfüm','ruj','krem','şampuan','makyaj','serum','fondöten','maskara','cilt','deodorant','güneş kremi'],'kozmetik'],
+ ['grocery','Market',['deterjan','bebek bezi','kahve','çay','süt','peynir','zeytinyağı','market','mama','kedi maması','köpek maması','yağ','un'],'market'],
+ ['general','Genel ürün',[],'alışveriş']
+];
+const MKTS=[['both','Türkiye + global'],['tr','Türkiye'],['gl','Global']];
+let cat='auto',mkt='both',cur=null,lastAI=null;
+
+function detect(q){
+ const t=q.toLocaleLowerCase('tr');
+ let best='general',score=0;
+ for(const c of CATS.slice(1,-1)){let s=0;for(const k of c[2])if(t.includes(k))s+=k.length;if(s>score){score=s;best=c[0]}}
+ return best;
+}
+
+// Link kaynakları: L(isim, url, not, pazar)
+const L=(n,u,d,m='tr')=>({n,u,d,m});
+function sources(q,c){
+ const B=[];
+ const add=(title,sub,items)=>B.push({title,sub,items});
+ const shopTR=[L('Trendyol','https://www.trendyol.com/sr?q='+E(q),'Kupon ve sepette indirim'),L('Hepsiburada','https://www.hepsiburada.com/ara?q='+E(q),'Premium ve kupon fırsatları'),L('Amazon.com.tr','https://www.amazon.com.tr/s?k='+E(q),'Prime indirimleri'),L('N11','https://www.n11.com/arama?q='+E(q),'Banka kampanyaları sık'),L('Pazarama','https://www.pazarama.com/arama?q='+E(q),'Parapuan ve kampanyalar')];
+ const shopGL=[L('Amazon.com','https://www.amazon.com/s?k='+E(q),'ABD fiyatı ve kargo','gl'),L('AliExpress','https://www.aliexpress.com/wholesale?SearchText='+E(q),'Gümrük vergisini hesaba katın','gl'),L('eBay','https://www.ebay.com/sch/i.html?_nkw='+E(q),'Sıfır ve ikinci el','gl')];
+ const cmp=[L('Akakçe','https://www.akakce.com/arama/?q='+E(q),'Fiyat geçmişi ve en ucuz satıcı'),L('Cimri','https://www.cimri.com/arama?q='+E(q),'Fiyat alarmı kurun'),L('Google Alışveriş','https://www.google.com/search?tbm=shop&q='+E(q),'Tüm mağazalar','gl'),L('idealo (Avrupa)','https://www.idealo.de/preisvergleich/MainSearchProductCategory.html?q='+E(q),'Avrupa fiyatları','gl'),L('camelcamelcamel','https://camelcamelcamel.com/search?sq='+E(q),'Amazon fiyat geçmişi','gl')];
+ const coupon=[L('Güncel kupon kodları','https://www.google.com/search?q='+E(q+' kupon kodu')+'&tbs=qdr:m','Son 1 ayın sonuçları'),L('Sıcak fırsatlar (DonanımHaber)',site('forum.donanimhaber.com',q+' fırsat'),'Kullanıcıların paylaştığı indirimler'),L('Technopat fırsatlar',site('technopat.net',q+' indirim'),'Forum fırsat paylaşımları'),L('Ekşi Sözlük fırsat yorumları',site('eksisozluk.com',q+' indirim'),'Gerçek kullanıcı deneyimi'),L('RetailMeNot','https://www.retailmenot.com/s/'+E(q),'Global kupon kodları','gl'),L('Slickdeals','https://slickdeals.net/newsearch.php?q='+E(q),'ABD fırsat topluluğu','gl'),L('Reddit fırsatları','https://www.reddit.com/search/?q='+E(q+' deal'),'Global kullanıcı paylaşımları','gl')];
+ const bk=(CATS.find(x=>x[0]===c)||[])[3]||'alışveriş';
+ const word=q.split(/\s+/)[0];
+ const bq=`kampanya (${bk} OR ${word})`;
+ const banks=[['Bonus · Garanti BBVA','bonus.com.tr'],['World · Yapı Kredi','worldcard.com.tr'],['Axess · Akbank','axess.com.tr'],['Maximum · İş Bankası','maximum.com.tr'],['Paraf · Halkbank','paraf.com.tr'],['CardFinans · QNB','cardfinans.com.tr'],['Bankkart · Ziraat','bankkart.com.tr'],['VakıfBank Worldcard','vakifkart.com.tr'],['Advantage · HSBC','advantage.com.tr'],['DenizBank','denizbank.com'],['ING','ing.com.tr'],['TEB','teb.com.tr'],['Enpara','enpara.com'],['Kuveyt Türk','kuveytturk.com.tr']].map(([n,d])=>L(n,site(d,bq),'Kampanya sayfasında arar'));
+ const bankAll=[L('Tüm bankalar: taksit ve puan',GM(q+' kredi kartı kampanyası taksit'),'Son 1 ay'),...banks,L('Visa teklifleri',G('Visa offers '+q),'Yurt dışı kart avantajları','gl'),L('Mastercard Priceless',G('Mastercard offers '+q),'Yurt dışı kart avantajları','gl'),L('American Express Offers',G('Amex offers '+q),'Amex sahipleri için','gl')];
+ const cash=[L('Hopi',G('Hopi paracık '+q),'Paracık iadesi'),L('Juzdan / bankaların cashback’i',GM(q+' cashback iade kampanya'),'Son 1 ay'),L('Papara cashback',G('Papara cashback '+q),'Kartlı iade'),L('Rakuten','https://www.rakuten.com/search?term='+E(q),'ABD cashback','gl'),L('TopCashback',G('TopCashback '+q),'İngiltere/ABD cashback','gl')];
+
+ if(c==='flight'){
+  add('Uçuş karşılaştırma','En ucuz tarih ve rota',[L('Google Flights','https://www.google.com/travel/flights?q='+E('Flights '+q),'Fiyat takvimi ve alarm','gl'),L('Skyscanner','https://www.skyscanner.com.tr/','Tüm ay en ucuz günü görün'),L('Enuygun','https://www.enuygun.com/ucak-bileti/','Türk havayolları ve kampanyalar'),L('Obilet','https://www.obilet.com/ucak-bileti','Uçak ve otobüs bir arada'),L('Kayak','https://www.kayak.com/flights','Fiyat tahmini','gl'),L('Kiwi.com','https://www.kiwi.com/','Aktarmalı ucuz rotalar','gl')]);
+  add('Havayolu kampanyaları','Doğrudan site indirimleri',[L('THY kampanyaları',site('turkishairlines.com',q+' kampanya'),'Miles&Smiles fırsatları'),L('Pegasus kampanyaları',site('flypgs.com','kampanya'),'BolBol puan'),L('AJet kampanyaları',site('ajet.com','kampanya'),'Kampanyalı biletler'),L('SunExpress kampanyaları',site('sunexpress.com','kampanya'),'Yaz ve tatil rotaları')]);
+ }else if(c==='hotel'){
+  add('Otel karşılaştırma','Aynı odayı farklı sitelerde kıyaslayın',[L('Google Hotels','https://www.google.com/travel/hotels?q='+E(q),'Tüm sitelerin fiyatları','gl'),L('Booking.com','https://www.booking.com/searchresults.html?ss='+E(q),'Genius indirimleri','gl'),L('Trivago','https://www.trivago.com.tr/','Fiyat karşılaştırma'),L('Etstur',site('etstur.com',q),'Erken rezervasyon'),L('Tatilbudur',site('tatilbudur.com',q),'Taksit kampanyaları'),L('Jolly Tur',site('jollytur.com',q),'Paket turlar'),L('Airbnb','https://www.airbnb.com/s/'+E(q)+'/homes','Ev ve apart','gl'),L('Hotels.com',site('hotels.com',q),'10 gece 1 gece hediye','gl')]);
+ }else if(c==='bus'){
+  add('Otobüs / tren / feribot','Bilet karşılaştırma',[L('Obilet','https://www.obilet.com/','Tüm firmalar'),L('Enuygun otobüs','https://www.enuygun.com/otobus-bileti/','Kampanyalı seferler'),L('TCDD YHT','https://ebilet.tcddtasimacilik.gov.tr/','Genç ve erken alım indirimi'),L('Busbud','https://www.busbud.com/','Yurt dışı otobüs','gl'),L('Trainline','https://www.thetrainline.com/','Avrupa tren','gl'),L('Omio','https://www.omio.com/','Avrupa tren ve otobüs','gl')]);
+ }else if(c==='car'){
+  add('Araç kiralama','Fiyat karşılaştırma',[L('Yolcu360','https://yolcu360.com/','Türkiye karşılaştırma'),L('Enuygun araç','https://www.enuygun.com/arac-kiralama/','Kampanyalar'),L('Rentalcars','https://www.rentalcars.com/','Global karşılaştırma','gl'),L('Discover Cars','https://www.discovercars.com/','Tam sigorta seçenekleri','gl'),L('Kayak araç','https://www.kayak.com/cars','Fiyat karşılaştırma','gl')]);
+ }else if(c==='event'){
+  add('Bilet satış siteleri','Resmi satış kanalları',[L('Biletix','https://www.biletix.com/search/TURKIYE/tr?searchq='+E(q),'Resmi satış'),L('Passo',site('passo.com.tr',q),'Maç ve konser'),L('Bubilet',site('bubilet.com.tr',q),'Tiyatro ve stand-up'),L('Biletinial',site('biletinial.com',q),'Tiyatro ve sinema'),L('Ticketmaster','https://www.ticketmaster.com/search?q='+E(q),'Global etkinlikler','gl'),L('Eventbrite',site('eventbrite.com',q),'Global etkinlikler','gl'),L('StubHub',site('stubhub.com',q),'İkinci el bilet (dikkatli olun)','gl')]);
+  add('Etkinlik indirimleri','Erken alım ve kart avantajı',[L('Erken bilet / indirim',GM(q+' indirimli bilet erken'),'Son 1 ay'),L('Kart ön satış hakları',GM(q+' ön satış kredi kartı'),'Bazı kartlara özel ön satış')]);
+ }else if(c==='food'){
+  add('Yemek siparişi','Uygulama kampanyaları',[L('Yemeksepeti',site('yemeksepeti.com',q),'Joker ve kuponlar'),L('Getir Yemek',site('getir.com',q),'İlk sipariş indirimi'),L('Trendyol Go',site('tgoyemek.com',q),'Kupon fırsatları'),L('Migros Yemek',site('migros.com.tr','yemek kampanya'),'Money puan'),L('Uber Eats',site('ubereats.com',q),'Yurt dışı','gl'),L('Deliveroo',site('deliveroo.co.uk',q),'Avrupa','gl')]);
+ }else if(c==='sub'){
+  add('Abonelik tasarrufu','Paket ve bölge karşılaştırma',[L('Resmi fiyat',G(q+' fiyat Türkiye güncel'),'Güncel fiyat'),L('Operatör paketleri',GM(q+' Turkcell Vodafone Türk Telekom hediye'),'Hattınıza ücretsiz eklenebilir'),L('Aile / öğrenci planı',G(q+' aile planı öğrenci indirimi'),'Kişi başı maliyeti düşürür'),L('Yıllık ödeme indirimi',G(q+' yıllık ödeme indirim'),'Aylığa göre daha ucuz olabilir')]);
+ }else if(c==='ins'){
+  add('Sigorta karşılaştırma','Teklif toplayın',[L('Sigortam.net','https://www.sigortam.net/','Çoklu teklif'),L('Koalay','https://www.koalay.com/','Çoklu teklif'),L('Hangikredi sigorta',site('hangikredi.com',q),'Karşılaştırma'),L('Banka sigorta kampanyası',GM(q+' kredi kartı taksit kampanya'),'Peşin fiyatına taksit')]);
+ }else if(c==='course'){
+  add('Kurs platformları','Fiyat ve kupon',[L('Udemy','https://www.udemy.com/courses/search/?q='+E(q),'Sık sık %80+ indirim','gl'),L('Coursera','https://www.coursera.org/search?query='+E(q),'Ücretsiz denetim seçeneği','gl'),L('BTK Akademi',site('btkakademi.gov.tr',q),'Ücretsiz Türkçe eğitim'),L('Turkcell Geleceği Yazanlar',site('gelecegiyazanlar.turkcell.com.tr',q),'Ücretsiz'),L('edX','https://www.edx.org/search?q='+E(q),'Üniversite dersleri','gl')]);
+ }else{
+  const spec={
+   elec:[L('MediaMarkt',site('mediamarkt.com.tr',q),'Mağazadan teslim'),L('Teknosa',site('teknosa.com',q),'Banka taksitleri'),L('Vatan Bilgisayar',site('vatanbilgisayar.com',q),'Mağaza fiyatı'),L('Apple Eğitim fiyatı',G(q+' Apple eğitim indirimi'),'Öğrenciyseniz')],
+   home:[L('Arçelik / Beko',site('arcelik.com.tr',q),'Kampanyalı modeller'),L('Bosch / Siemens',site('bosch-home.com.tr',q),'Resmi kampanyalar'),L('IKEA',site('ikea.com.tr',q),'Family indirimleri'),L('Koçtaş',site('koctas.com.tr',q),'Kampanyalar')],
+   fash:[L('Boyner',site('boyner.com.tr',q),'Sezon indirimi'),L('Modanisa',site('modanisa.com',q),'Kupon'),L('Nike / Adidas resmi',G(q+' resmi site indirim'),'Üyelik indirimi'),L('Zalando',site('zalando.de',q),'Avrupa','gl')],
+   beauty:[L('Gratis',site('gratis.com',q),'Gratis Card'),L('Watsons',site('watsons.com.tr',q),'Watsons Club'),L('Sephora',site('sephora.com.tr',q),'Kampanyalar'),L('Rossmann',site('rossmann.com.tr',q),'Kampanyalar'),L('Notino',site('notino.com',q),'Avrupa parfüm fiyatı','gl')],
+   grocery:[L('Migros Sanal Market','https://www.migros.com.tr/arama?q='+E(q),'Money indirimleri'),L('Getir',site('getir.com',q),'Hızlı teslim'),L('CarrefourSA',site('carrefoursa.com',q),'Kampanyalar'),L('A101 / ŞOK aktüel',GM(q+' A101 ŞOK BİM aktüel'),'Haftalık aktüel'),L('Hepsiburada / Amazon market',G(q+' toplu alım indirim'),'Toplu alım avantajı')],
+   general:[L('Çiçeksepeti',site('ciceksepeti.com',q),'Hediye ve ürünler'),L('Koçtaş',site('koctas.com.tr',q),'Ev ve yapı'),L('Decathlon',site('decathlon.com.tr',q),'Spor ürünleri')]
+  }[c]||[];
+  add('Fiyat karşılaştırma','En ucuz satıcıyı bulun',cmp);
+  add('Mağazalar','Doğrudan ürün araması',[...shopTR,...spec,...shopGL]);
+ }
+ if(['flight','hotel','bus','car'].includes(c)) add('Seyahat fiyat karşılaştırma','Genel arama',[L('Google arama',G(q+' en ucuz'),'Tüm sonuçlar'),L('Kampanya haberleri',GM(q+' kampanya indirim'),'Son 1 ay')]);
+ add('Kuponlar ve fırsat toplulukları','Kod ve paylaşılan indirimler',coupon);
+ add('Banka kampanyaları','Taksit, puan, indirim',bankAll);
+ add('Cashback ve puan','Harcamanın bir kısmı geri gelir',cash);
+ return B.map(b=>({...b,items:b.items.filter(i=>mkt==='both'||i.m===mkt)})).filter(b=>b.items.length);
+}
+
+const TIPS={
+ flight:[['Esnek tarih ara','Google Flights takvimi veya Skyscanner "tüm ay" görünümünde 1–2 gün kaydırmak %20–40 ucuzlatabilir.'],['Bagajsız tarifeyi kıyasla','Ekonomik paketlerde bagaj ücreti eklenince toplam farkı kontrol edin.'],['Kart puanını kullan','Miles&Smiles, BolBol ve kredi kartı mil kampanyaları bileti ucuzlatır.']],
+ hotel:[['Aynı odayı 3 sitede kıyasla','Google Hotels fiyatlarını oteldeki doğrudan rezervasyonla karşılaştırın.'],['İade edilebilir rezervasyon yap','Ücretsiz iptalli rezervasyon yapıp fiyat düşerse yeniden alın.'],['Banka taksiti','Tur sitelerinde peşin fiyatına 6–9 taksit sık görülür.']],
+ event:[['Resmi kanaldan al','İkinci el sitelerde sahte bilet riski var, önce Biletix, Passo veya Bubilet’e bakın.'],['Ön satış','Bazı kartların ön satış hakkı ve indirimi olur.'],['Erken alım','Festival ve konserlerde ilk etap biletler daha ucuzdur.']],
+ food:[['Uygulamaları kıyasla','Aynı restoran farklı uygulamalarda farklı kuponla çıkabilir.'],['İlk sipariş indirimi','Kullanmadığınız uygulamada ilk sipariş indirimi olabilir.'],['Kart iadesi','Bazı kartlar yemek uygulamalarında iade verir.']],
+ sub:[['Operatör hediyesi','Hattınızın tarifesinde ücretsiz veya indirimli paket olabilir.'],['Aile planını paylaş','Kişi başı maliyet ciddi düşer.'],['Yıllık öde','Yıllık ödeme genellikle 2 ay bedava demektir.']],
+ ins:[['En az 3 teklif al','Aynı teminata farklı şirketler çok farklı fiyat verebilir.'],['Teminatı kıyasla','Sadece fiyata değil, muafiyete ve kapsama bakın.'],['Taksit kampanyası','Bankalar sigortada peşin fiyatına taksit sunar.']],
+ course:[['İndirim döngüsü','Udemy kursları sık sık 300 TL altına düşer, liste fiyatına almayın.'],['Ücretsiz alternatif','BTK Akademi ve Coursera audit modu ücretsizdir.'],['İşveren desteği','Şirketinizin eğitim bütçesini sorun.']]
+};
+const DEF=[['Fiyat geçmişine bak','Akakçe veya Cimri grafiğinde "indirim" gerçek mi, kontrol edin.'],['Kupon + banka kampanyasını birleştir','Mağaza kuponu ile banka puan veya taksit kampanyası çoğu zaman birlikte kullanılabilir.'],['Cashback ekle','Hopi veya kart iadesiyle %2–10 ek tasarruf mümkün.']];
+
+function chips(){
+ $('#cats').innerHTML=CATS.map(c=>`<button type="button" class="chip" data-c="${c[0]}" aria-pressed="${c[0]===cat}">${esc(c[1])}</button>`).join('');
+ $('#mkts').innerHTML=MKTS.map(m=>`<button type="button" class="chip" data-m="${m[0]}" aria-pressed="${m[0]===mkt}">${esc(m[1])}</button>`).join('');
+}
+function catName(c){return (CATS.find(x=>x[0]===c)||[,'Genel'])[1]}
+
+function run(q){
+ q=(q||'').trim();if(!q){$('#st').textContent='Önce bir ürün veya hizmet yazın.';return}
+ $('#q').value=q;
+ const c=cat==='auto'?detect(q):cat;
+ cur={q,c,blocks:sources(q,c)};lastAI=null;
+ $('#st').textContent=`“${q}” için ${catName(c)} kategorisinde ${cur.blocks.reduce((a,b)=>a+b.items.length,0)} kaynak bulundu${cat==='auto'?' (kategori otomatik algılandı)':''}.`;
+ $('#res').hidden=false;
+ $('#srch').textContent='Kaynaklar: '+catName(c);
+ renderTop((TIPS[c]||DEF).map(([t,d])=>({baslik:t,aciklama:d})),false);
+ renderBlocks();$('#aiout').innerHTML='';$('#aist').textContent='';$('#expst').textContent='';
+ aiModeNote();
+ store.set('fr_last',{q,cat,mkt});
+}
+function renderTop(list,fromAI){
+ $('#t3h').textContent=fromAI?'En iyi 3 fırsat (Claude)':'En iyi 3 tasarruf stratejisi';
+ $('#t3n').textContent=fromAI?'Claude’un bulduğu fırsatlar. Ödeme öncesi koşulları sitede doğrulayın.':'Kategoriye özel genel stratejiler. Gerçek fiyat, kupon ve kampanyalar için “Claude ile analiz et” düğmesine basın.';
+ $('#top3').innerHTML=list.slice(0,3).map((x,i)=>{const u=safeUrl(x.link);return `<article class="cp"><div class="n">Fırsat ${i+1}</div><h3>${esc(x.baslik)}</h3><p>${esc(x.aciklama)}</p>${x.tasarruf?`<span class="sv">${esc(x.tasarruf)}</span>`:''}${u?`<a href="${esc(u)}" target="_blank" rel="noopener">Siteye git ↗</a>`:''}</article>`}).join('');
+}
+function renderBlocks(){
+ $('#blocks').innerHTML=cur.blocks.map(b=>`<section class="blk"><header><h3>${esc(b.title)}</h3><small>${esc(b.sub)}</small></header>${b.items.map(i=>`<a class="lk" href="${esc(i.u)}" target="_blank" rel="noopener"><span><b>${esc(i.n)}</b><em>${esc(i.d)}</em></span><span class="tag ${i.m==='gl'?'gl':''}">${i.m==='gl'?'Global':'TR'} ↗</span></a>`).join('')}</section>`).join('');
+}
+
+// ---------- Claude ----------
+let sampleFn=null;
+const inFrame=window.self!==window.top;
+function aiModeNote(){
+ const k=getKey();
+ $('#aimode').textContent=k?'API anahtarı ile canlı web araması yapılır: güncel fiyat, kupon ve banka kampanyaları.':(sampleFn?'Claude’a bu sayfa üzerinden sorulur (canlı web araması yok, genel bilgiye dayanır). Canlı arama için HTML dosyasını API anahtarıyla kullanın.':'Canlı analiz için aşağıdaki Ayarlar bölümüne Claude API anahtarınızı girin.');
+}
+function getKey(){let s='';try{s=sessionStorage.getItem('fr_key')||''}catch{}return s||store.get('fr_key','')}
+function prompt(q,c,live){
+ return `Bugünün tarihi: ${today()}. Kullanıcı şunu satın almak istiyor: "${q}" (kategori: ${catName(c)}). Pazar: ${mkt==='tr'?'Türkiye':mkt==='gl'?'Global':'Türkiye ve global'}.
+Görevin: Bu ürün veya hizmet için EN AVANTAJLI satın alma yolunu bulmak.
+${live?'Web aramasını kullanarak güncel fiyatları (Akakçe, Cimri, Trendyol, Hepsiburada, Amazon vb.), aktif kupon kodlarını, banka ve kredi kartı kampanyalarını (Bonus, World, Axess, Maximum, Paraf, CardFinans, Bankkart vb.), cashback ve puan fırsatlarını araştır.':'Canlı web erişimin yok. Fiyat, kupon kodu veya kampanya UYDURMA. Bunun yerine bilinen genel kalıpları, tipik kampanya dönemlerini ve hangi sitede neyi kontrol etmesi gerektiğini anlat. Link olarak sadece kesin bildiğin ana sayfa veya arama URL’lerini ver.'}
+Kurallar: Sadece doğrulanabilir bilgi ver. Kupon kodu bulamazsan uydurma. Fiyatları TL veya orijinal para birimiyle yaz. Linkler https:// ile başlamalı.
+Cevabın SADECE şu JSON olsun, başka metin yazma:
+{"ozet":"2 cümlelik net öneri","top3":[{"baslik":"","aciklama":"","tasarruf":"örn. ~1.500 TL veya %10","link":""}],"fiyatlar":[{"site":"","fiyat":"","link":"","not":""}],"kuponlar":[{"kod":"","aciklama":"","link":"","gecerlilik":""}],"banka":[{"banka":"","kampanya":"","link":"","son_tarih":""}],"ipuclari":["",""]}`;
+}
+function parseJSON(t){const a=t.indexOf('{'),b=t.lastIndexOf('}');if(a<0||b<a)throw new Error('Yanıt okunamadı');return JSON.parse(t.slice(a,b+1))}
+
+async function callAPI(key,model,text){
+ const body={model,max_tokens:16000,output_config:{effort:'medium'},tools:[{type:'web_search_20260318',name:'web_search',max_uses:8}],messages:[{role:'user',content:text}]};
+ const headers={'content-type':'application/json','x-api-key':key,'anthropic-version':'2026-10-21','anthropic-dangerous-direct-browser-access':'true'};
+ if(model!=='claude-haiku-5-5'){body.fallbacks='default';headers['anthropic-beta']='server-side-fallback-2026-07-01'}
+ let out='';
+ for(let i=0;i<4;i++){
+  const r=await fetch('https://api.anthropic.com/v1/messages',{method:'POST',headers,body:JSON.stringify(body)});
+  const j=await r.json().catch(()=>({}));
+  if(!r.ok)throw new Error((j.error&&j.error.message)||('HTTP '+r.status));
+  if(j.stop_reason==='refusal')throw new Error('Claude bu isteği yanıtlamadı.');
+  out+=(j.content||[]).filter(b=>b.type==='text').map(b=>b.text).join('');
+  if(j.stop_reason!=='pause_turn')break;
+  body.messages=[...body.messages,{role:'assistant',content:j.content}];
+  $('#aist').innerHTML='<span class="spin"></span>Araştırma sürüyor, ek aramalar yapılıyor…';
+ }
+ return out;
+}
+async function runAI(){
+ if(!cur)return;
+ const key=getKey(),btn=$('#aibtn');
+ if(!key&&!sampleFn){$('#aist').innerHTML='<p class="err">Önce Ayarlar bölümüne API anahtarınızı girin.</p>';$('#settings').scrollIntoView({behavior:'smooth'});return}
+ btn.disabled=true;$('#aiout').innerHTML='';
+ $('#aist').innerHTML='<span class="spin"></span>'+(key?'Claude web’de fiyat, kupon ve kampanya arıyor. Bu işlem 30–90 saniye sürebilir.':'Claude düşünüyor…');
+ try{
+  let txt;
+  if(key){
+   try{txt=await callAPI(key,$('#model').value,prompt(cur.q,cur.c,true))}
+   catch(e){if(sampleFn&&e instanceof TypeError){txt=(await sampleFn(prompt(cur.q,cur.c,false),{modelTier:'default'})).text}else throw e}
+  }else{txt=(await sampleFn(prompt(cur.q,cur.c,false),{modelTier:'default'})).text}
+  lastAI=parseJSON(txt);renderAI(lastAI);$('#aist').textContent='';
+ }catch(e){
+  const m=e&&e.code==='not_granted'?'Claude’a erişim izni verilmedi.':e&&e.code==='rate_limited'?'Çok fazla istek. Biraz bekleyip tekrar deneyin.':(e instanceof TypeError?'Bağlantı kurulamadı. Bu sayfa dış istekleri engelliyor olabilir. Canlı arama için HTML dosyasını bilgisayarınızda açın.':(e.message||String(e)));
+  $('#aist').innerHTML='<p class="err">'+esc(m)+'</p>';
+ }finally{btn.disabled=false}
+}
+function li(t,u){u=safeUrl(u);return `<li>${esc(t)}${u?` <a href="${esc(u)}" target="_blank" rel="noopener">↗</a>`:''}</li>`}
+function renderAI(a){
+ if(Array.isArray(a.top3)&&a.top3.length)renderTop(a.top3,true);
+ const sec=(t,arr,f)=>Array.isArray(arr)&&arr.length?`<div class="box"><h3>${t}</h3><ul>${arr.map(f).join('')}</ul></div>`:'';
+ $('#aiout').innerHTML=(a.ozet?`<p class="sum"><b>Öneri:</b> ${esc(a.ozet)}</p>`:'')+`<div class="ai-out">`+
+  sec('Fiyatlar',a.fiyatlar,x=>li(`${x.site||''}: ${x.fiyat||'?'}${x.not?' · '+x.not:''}`,x.link))+
+  sec('Kuponlar',a.kuponlar,x=>li(`${x.kod?x.kod+' · ':''}${x.aciklama||''}${x.gecerlilik?' ('+x.gecerlilik+')':''}`,x.link))+
+  sec('Banka kampanyaları',a.banka,x=>li(`${x.banka||''}: ${x.kampanya||''}${x.son_tarih?' · son: '+x.son_tarih:''}`,x.link))+
+  sec('İpuçları',a.ipuclari,x=>li(typeof x==='string'?x:JSON.stringify(x)))+`</div>`;
+}
+
+// ---------- Takip listesi ----------
+let track=store.get('fr_track',[]);
+function renderTrack(){
+ const el=$('#track');
+ const form=`<form class="row noprint" id="tf" style="margin-bottom:14px"><div class="f" style="flex:2 1 260px"><label for="tq">Ürün</label><input id="tq" placeholder="Örn. PlayStation 5 Slim"></div><div class="f"><label for="tp">Hedef fiyat (TL)</label><input id="tp" inputmode="decimal" placeholder="Örn. 18000"></div><div class="f"><label for="tc">Şu anki en iyi fiyat (TL)</label><input id="tc" inputmode="decimal" placeholder="Opsiyonel"></div><button class="btn" type="submit">Ekle</button></form>`;
+ const fmt=v=>v?Number(v).toLocaleString('tr-TR')+' TL':'';
+ const rows=track.map((t,i)=>{const hit=t.cur&&t.target&&Number(t.cur)<=Number(t.target);return `<tr><td><b>${esc(t.q)}</b><br><small style="color:var(--mut)">${esc(catName(t.c))} · ${esc(t.d)}</small></td><td class="num">${esc(fmt(t.target))}</td><td class="num">${esc(fmt(t.cur))}${hit?' <span style="color:var(--ok);font-weight:600">✓ hedefte</span>':''}</td><td><button class="mini" data-a="go" data-i="${i}">Ara</button><a class="mini" href="https://www.akakce.com/arama/?q=${E(t.q)}" target="_blank" rel="noopener">Akakçe ↗</a><button class="mini" data-a="up" data-i="${i}">Fiyat gir</button><button class="mini" data-a="rm" data-i="${i}">Sil</button></td></tr>`}).join('');
+ el.innerHTML=form+(track.length?`<table class="stack"><thead><tr><th>Ürün</th><th style="text-align:right">Hedef</th><th style="text-align:right">Son fiyat</th><th>İşlem</th></tr></thead><tbody>${rows}</tbody></table>`:'<p class="empty">Henüz takip edilen ürün yok. Bir arama yapıp “Takip listesine ekle” düğmesine basın ya da yukarıdan ekleyin.</p>');
+}
+function addTrack(q,c,target,curp){if(!q)return;track.unshift({q,c:c||detect(q),target:target||'',cur:curp||'',d:today()});store.set('fr_track',track);renderTrack()}
+
+// ---------- Dışa aktarma ----------
+function md(){
+ if(!cur)return '';
+ let s=`# Fırsat Radarı: ${cur.q}\nKategori: ${catName(cur.c)} · Tarih: ${today()}\n\n`;
+ if(lastAI){s+=`## Claude analizi\n${lastAI.ozet||''}\n\n`;(lastAI.top3||[]).forEach((x,i)=>s+=`${i+1}. **${x.baslik}**: ${x.aciklama} ${x.tasarruf?'('+x.tasarruf+')':''} ${safeUrl(x.link)}\n`);
+  for(const [t,k,f] of [['Fiyatlar','fiyatlar',x=>`${x.site}: ${x.fiyat} ${safeUrl(x.link)}`],['Kuponlar','kuponlar',x=>`${x.kod||''} ${x.aciklama||''} ${safeUrl(x.link)}`],['Banka','banka',x=>`${x.banka}: ${x.kampanya} ${safeUrl(x.link)}`]])if((lastAI[k]||[]).length)s+=`\n### ${t}\n`+lastAI[k].map(x=>'- '+f(x)).join('\n')+'\n';s+='\n'}
+ for(const b of cur.blocks)s+=`## ${b.title}\n`+b.items.map(i=>`- [${i.n}](${i.u}): ${i.d}`).join('\n')+'\n\n';
+ if(track.length)s+=`## Takip listesi\n`+track.map(t=>`- ${t.q}: hedef ${t.target||'-'} TL, son ${t.cur||'-'} TL`).join('\n')+'\n';
+ return s;
+}
+let dl=null;
+async function download(){
+ const name='firsat-radari-'+cur.q.toLocaleLowerCase('tr').replace(/[^a-z0-9çğıöşü]+/g,'-').slice(0,40)+'.md',data=md();
+ if(dl){try{await dl.save({filename:name,data});$('#expst').textContent='Dosya kaydedildi.'}catch{$('#expst').textContent='İndirme iptal edildi veya engellendi. “Sonuçları kopyala” düğmesini kullanabilirsiniz.'}return}
+ const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([data],{type:'text/markdown'}));a.download=name;document.body.appendChild(a);a.click();a.remove();
+ $('#expst').textContent=inFrame?'İndirme başlamadıysa “Sonuçları kopyala” düğmesini kullanın.':'Dosya indirildi.';
+}
+
+// ---------- Olaylar ----------
+$('#sf').addEventListener('submit',e=>{e.preventDefault();run($('#q').value)});
+document.querySelector('.ex').addEventListener('click',e=>{const b=e.target.closest('button[data-q]');if(b){cat='auto';chips();run(b.dataset.q)}});
+document.querySelector('.hero').addEventListener('click',e=>{
+ const c=e.target.closest('[data-c]'),m=e.target.closest('[data-m]');
+ if(c){cat=c.dataset.c;chips();if(cur)run(cur.q)}
+ if(m){mkt=m.dataset.m;chips();if(cur)run(cur.q)}
+});
+$('#aibtn').addEventListener('click',runAI);
+$('#trackbtn').addEventListener('click',()=>{if(cur){addTrack(cur.q,cur.c);$('#expst').textContent='“'+cur.q+'” takip listesine eklendi.'}});
+$('#cpybtn').addEventListener('click',async()=>{try{await navigator.clipboard.writeText(md());$('#expst').textContent='Sonuçlar Markdown olarak kopyalandı.'}catch{$('#expst').textContent='Kopyalama engellendi.'}});
+$('#dlbtn').addEventListener('click',download);
+if(inFrame){$('#prbtn').hidden=true;$('#livelink').hidden=false}else $('#prbtn').addEventListener('click',()=>window.print());
+$('#track').addEventListener('submit',e=>{e.preventDefault();addTrack($('#tq').value.trim(),null,$('#tp').value.replace(',','.'),$('#tc').value.replace(',','.'))});
+$('#track').addEventListener('click',e=>{
+ const b=e.target.closest('button[data-a]');if(!b)return;const i=+b.dataset.i,t=track[i];
+ if(b.dataset.a==='rm'){track.splice(i,1)}
+ else if(b.dataset.a==='go'){cat='auto';chips();run(t.q);window.scrollTo({top:0,behavior:'smooth'});return}
+ else if(b.dataset.a==='up'){const row=b.closest('td');row.innerHTML=`<input aria-label="Yeni fiyat" inputmode="decimal" style="width:110px;min-height:40px;font-size:16px" value="${esc(t.cur)}"> <button class="mini" data-a="sv" data-i="${i}">Kaydet</button>`;row.querySelector('input').focus();return}
+ else if(b.dataset.a==='sv'){t.cur=b.previousElementSibling.value.replace(',','.');t.d=today()}
+ store.set('fr_track',track);renderTrack();
+});
+$('#savekey').addEventListener('click',()=>{
+ const k=$('#key').value.trim();
+ try{sessionStorage.setItem('fr_key',k)}catch{}
+ if($('#remember').checked&&k)store.set('fr_key',k);else store.del('fr_key');
+ store.set('fr_model',$('#model').value);
+ $('#setnote').textContent=k?'Kaydedildi. Canlı analiz hazır.':'Anahtar silindi.';aiModeNote();
+});
+$('#key').value=getKey();$('#remember').checked=!!store.get('fr_key','');$('#model').value=store.get('fr_model','claude-opus-5-5');
+$('#setnote').textContent=inFrame?'Not: Bu paylaşılan sayfa dış sitelere istek gönderemez. API anahtarlı canlı web araması, indirilen HTML dosyasında çalışır. Burada Claude anahtarsız, genel bilgiyle yanıt verir.':'HTML dosyası olarak açtığınızda anahtarınızla canlı web araması yapılır.';
+
+chips();renderTrack();
+const last=store.get('fr_last',null);if(last){cat=last.cat||'auto';mkt=last.mkt||'both';chips();run(last.q)}
+if(window.claude&&typeof window.claude.use==='function'){
+ window.claude.use('sample').then(s=>{if(s){sampleFn=s;aiModeNote()}}).catch(()=>{});
+ window.claude.use('downloads').then(d=>{if(d)dl=d}).catch(()=>{});
+}
+}
+</script>
+</body>
+</html>
