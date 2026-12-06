@@ -115,9 +115,9 @@ pre,.scroll{overflow-x:auto}code{overflow-wrap:anywhere}
   <div class="wrap panel">
    <div class="ai-head">
     <div><h2 style="margin:0">Claude canlı analiz</h2><p class="note" id="aimode" style="margin-top:4px"></p></div>
-    <button class="btn y noprint" id="aibtn" type="button">Claude ile analiz et</button>
+    <div class="row noprint"><a class="btn y" id="cai" href="https://claude.ai/new" target="_blank" rel="noopener" style="text-decoration:none;display:inline-flex;align-items:center">Claude.ai’de canlı ara ↗</a><button class="btn g" id="aibtn" type="button">API ile analiz et</button></div>
    </div>
-   <p class="note" id="livelink" hidden style="margin:0 0 10px">Canlı web araması bu paylaşılan sayfada çalışmaz. Tam canlı analiz için <a href="https://hasadsepetim.com/firsat-radari.html" target="_blank" rel="noopener"><b>hasadsepetim.com/firsat-radari.html</b></a> adresini açıp API anahtarınızı girin.</p>
+   <p class="note" id="livelink" hidden style="margin:0 0 10px">“API ile analiz et” bu paylaşılan sayfada canlı web araması yapamaz. Anahtarsız canlı arama için sarı düğmeyi kullanın.</p>
    <div id="aist" aria-live="polite"></div>
    <div id="aiout"></div>
   </div>
@@ -288,7 +288,7 @@ function run(q){
  $('#res').hidden=false;
  $('#srch').textContent='Kaynaklar: '+catName(c);
  renderTop((TIPS[c]||DEF).map(([t,d])=>({baslik:t,aciklama:d})),false);
- renderBlocks();$('#aiout').innerHTML='';$('#aist').textContent='';$('#expst').textContent='';
+ renderBlocks();$('#cai').href='https://claude.ai/new?q='+E(chatPrompt(q,c));$('#aiout').innerHTML='';$('#aist').textContent='';$('#expst').textContent='';
  aiModeNote();
  store.set('fr_last',{q,cat,mkt});
 }
@@ -306,7 +306,7 @@ let sampleFn=null;
 const inFrame=window.self!==window.top;
 function aiModeNote(){
  const k=getKey();
- $('#aimode').textContent=k?'API anahtarı ile canlı web araması yapılır: güncel fiyat, kupon ve banka kampanyaları.':(sampleFn?'Claude’a bu sayfa üzerinden sorulur (canlı web araması yok, genel bilgiye dayanır). Canlı arama için HTML dosyasını API anahtarıyla kullanın.':'Canlı analiz için aşağıdaki Ayarlar bölümüne Claude API anahtarınızı girin.');
+ $('#aimode').textContent='Anahtar gerekmez: “Claude.ai’de canlı ara” düğmesi hazır araştırma sorusunu claude.ai’de açar. Claude web’de güncel fiyat, kupon ve banka kampanyalarını arar. Web araması kapalıysa sohbet kutusundaki araçlar menüsünden açın.'+(k?' API anahtarınız kayıtlı, “API ile analiz et” sonuçları bu sayfada gösterir.':'');
 }
 function getKey(){let s='';try{s=sessionStorage.getItem('fr_key')||''}catch{}return s||store.get('fr_key','')}
 function prompt(q,c,live){
@@ -316,6 +316,15 @@ ${live?'Web aramasını kullanarak güncel fiyatları (Akakçe, Cimri, Trendyol,
 Kurallar: Sadece doğrulanabilir bilgi ver. Kupon kodu bulamazsan uydurma. Fiyatları TL veya orijinal para birimiyle yaz. Linkler https:// ile başlamalı.
 Cevabın SADECE şu JSON olsun, başka metin yazma:
 {"ozet":"2 cümlelik net öneri","top3":[{"baslik":"","aciklama":"","tasarruf":"örn. ~1.500 TL veya %10","link":""}],"fiyatlar":[{"site":"","fiyat":"","link":"","not":""}],"kuponlar":[{"kod":"","aciklama":"","link":"","gecerlilik":""}],"banka":[{"banka":"","kampanya":"","link":"","son_tarih":""}],"ipuclari":["",""]}`;
+}
+function chatPrompt(q,c){
+ return `Bugün ${today()}. "${q}" satın almak istiyorum (kategori: ${catName(c)}, pazar: ${mkt==='tr'?'Türkiye':mkt==='gl'?'global':'Türkiye ve global'}). Web araması yaparak en avantajlı satın alma yolunu bul:
+1) Güncel en ucuz fiyatlar: Akakçe, Cimri, Trendyol, Hepsiburada, Amazon ve ilgili diğer siteler. Site, fiyat ve link içeren bir tablo ver.
+2) Şu an geçerli kupon ve indirim kodları. Bulamazsan uydurma, "bulunamadı" yaz.
+3) Bu alışverişe uygun banka ve kredi kartı kampanyaları (Bonus, World, Axess, Maximum, Paraf, CardFinans, Bankkart vb.): taksit, puan, indirim ve son tarih.
+4) Cashback ve puan fırsatları.
+5) Sonuç: Hangi siteden, hangi kartla, hangi kuponla alırsam toplamda en ucuza gelir? Tahmini tasarrufla birlikte "En iyi 3 fırsat" listesi ver.
+Her bilgi için kaynak linki ver. Doğrulayamadığın bilgiyi belirt.`;
 }
 function parseJSON(t){const a=t.indexOf('{'),b=t.lastIndexOf('}');if(a<0||b<a)throw new Error('Yanıt okunamadı');return JSON.parse(t.slice(a,b+1))}
 
